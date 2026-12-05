@@ -7,6 +7,9 @@ namespace IncidentRadar.App.Reports;
 
 public class MarkdownReportBuilder : IReportBuilder
 {
+    public string Format => "markdown";
+    public string Extension => ".md";
+
     public string CreateReport(AnalysisResult analysisResult)
     {
         var builder = new StringBuilder();

@@ -12,13 +12,6 @@ namespace IncidentRadar.App;
 
 public class AppComposer
 {
-    private static readonly IReadOnlyDictionary<string, string> _supportedFormats =
-        new Dictionary<string, string>
-        {
-            ["json"] = ".json",
-            ["markdown"] = ".md"
-        };
-
     public ILogger Logger { get; }
     public ISourceResolver SourceResolver { get; }
     public ILogParser LogParser { get; }
@@ -39,17 +32,24 @@ public class AppComposer
         IApplicationUI? ui = null,
         IReportSaver? saver = null)
     {
+        IReportBuilder[] reportBuilders =
+        [
+            new JsonReportBuilder(),
+            new MarkdownReportBuilder()
+        ];
+
+        var supportedFormats = reportBuilders.ToDictionary(
+            builder => builder.Format,
+            builder => builder.Extension);
+
         CommandParser = new CommandParser(
-            new OptionsValidator(_supportedFormats));
+            new OptionsValidator(supportedFormats));
 
         var openerFactory = new SourceOpenerFactory(
             new FileSourceOpener(),
             new UrlSourceOpener());
 
-        var reportBuilderFactory = new ReportBuilderFactory(
-            new JsonReportBuilder(),
-            new MarkdownReportBuilder()
-            );
+        var reportBuilderFactory = new ReportBuilderFactory(reportBuilders);
 
         UI = ui ?? new ConsoleUI();
         ReportSaver = saver ?? new FileReportSaver();

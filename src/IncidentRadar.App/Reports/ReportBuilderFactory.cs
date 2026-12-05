@@ -1,27 +1,22 @@
-﻿using IncidentRadar.App.Sources;
-
-namespace IncidentRadar.App.Reports;
+﻿namespace IncidentRadar.App.Reports;
 
 public class ReportBuilderFactory : IReportBuilderFactory
 {
-    private IReportBuilder _jsonReportBuilder;
-    private IReportBuilder _markdownReportBuilder;
+    private readonly IReadOnlyDictionary<string, IReportBuilder> _builders;
 
-    public ReportBuilderFactory(
-        JsonReportBuilder jsonReportBuilder,
-        MarkdownReportBuilder markdownReportBuilder)
+    public ReportBuilderFactory(IEnumerable<IReportBuilder> builders)
     {
-        _jsonReportBuilder = jsonReportBuilder;
-        _markdownReportBuilder = markdownReportBuilder;
+        _builders = builders.ToDictionary(builder => builder.Format);
     }
 
     public IReportBuilder GetReportBuilder(string outputFormat)
     {
-        return outputFormat switch
+        if (!_builders.TryGetValue(outputFormat, out var builder))
         {
-            "json" => _jsonReportBuilder,
-            "markdown" => _markdownReportBuilder,
-            _ => throw new ArgumentOutOfRangeException(outputFormat)
-        };
+            throw new ArgumentOutOfRangeException(
+                nameof(outputFormat), outputFormat, "Неподдерживаемый формат отчёта.");
+        }
+
+        return builder;
     }
 }

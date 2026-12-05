@@ -5,6 +5,9 @@ namespace IncidentRadar.App.Reports;
 
 public class JsonReportBuilder : IReportBuilder
 {
+    public string Format => "json";
+    public string Extension => ".json";
+
     private static readonly JsonSerializerOptions _options = new()
     {
         WriteIndented = true
